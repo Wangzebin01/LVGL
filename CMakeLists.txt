@@ -149,6 +149,17 @@ add_executable(main ${MAIN_SOURCES})
 target_compile_definitions(main PRIVATE LV_CONF_INCLUDE_SIMPLE)
 target_link_libraries(main ${MAIN_LIBS})
 
+# Copy the SDL2 runtime DLL next to the executable so it can be run directly
+# (not only from a shell that already has the SDL2 bin directory on PATH).
+if(WIN32 AND TARGET SDL2::SDL2)
+    add_custom_command(TARGET main POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:SDL2::SDL2>
+            $<TARGET_FILE_DIR:main>
+        VERBATIM
+    )
+endif()
+
 # On Windows, GUI applications do not show a console by default,
 # which hides log output. This ensures a console is available for logging.
 if (WIN32)
